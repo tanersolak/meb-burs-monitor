@@ -1,0 +1,41 @@
+name: CEnT-S başvuru kontrolü
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"   # her 10 dakikada bir (GitHub yoğun saatlerde birkaç dk geciktirebilir)
+  workflow_dispatch:
+
+permissions:
+  contents: write           # state/cents.json'u repoya geri yazmak için
+
+concurrency:
+  group: cents-kontrol
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: CEnT-S takvimini kontrol et
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CENTS_CHAT_ID: ${{ secrets.CENTS_CHAT_ID }}
+        run: python cents_watcher.py
+
+      - name: State dosyasını kaydet
+        run: |
+          git config user.name  "cents-bot"
+          git config user.email "cents-bot@users.noreply.github.com"
+          git add state/cents.json
+          if ! git diff --cached --quiet; then
+            git commit -m "state: cents $(date -u +%FT%H:%M)"
+            for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done
+          fi
