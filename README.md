@@ -65,3 +65,11 @@ Tekrar "ilk çalıştırma" davranışı istersen `state/seen.json` dosyasını 
 | `Telegram hatası 401` | Token hatalı. |
 | Actions `git push` hatası | Workflow permissions "Read and write" olmalı (Kurulum adım 3). |
 | Başka kategori de gelsin | `CATEGORY` değişkenini değiştir (ör. Haberler için `1`). |
+
+## CEnT-S başvuru bildirimi
+
+`cents_watcher.py`, [CISIA CEnT-S takvimini](https://testcisia.it/calendario.php?tolc=cents&l=gb&lingua=inglese) 10 dakikada bir kontrol eder (`.github/workflows/cents.yml`).
+Bir oturumun STATE sütunu `BOOKINGS CLOSED`, `NOT LONGER AVAILABLE`, `NOT BOOKABLE` dışında bir şey olursa Telegram'a mesaj atar. Her açık oturum için bir kez haber verir (`state/cents.json`). Tablo okunamazsa uyarı gönderir.
+
+- Mesaj `CENTS_CHAT_ID` secret'ına gider; tanımlı değilse `TELEGRAM_CHAT_ID`'ye. Duyuru aboneleri (`/start` yazanlar) bu mesajı almaz.
+- Yerel deneme: `HTML_FILE=tests/cents_open.html STATE_FILE=/tmp/c.json python3 cents_watcher.py`
